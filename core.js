@@ -1003,7 +1003,7 @@
       if (pending) { // paroles de la ligne d'accords précédente, découpées sous chaque accord
         const cols = pending.map((b) => b.col);
         // Un accord qui tombe au milieu d'un mot le coupe : un tiret le signale.
-        const cutWord = (c) => c !== undefined && c > 0 && c < line.length && /\S/.test(line[c - 1]) && /\S/.test(line[c]) && line[c - 1] !== '-';
+        const cutWord = (c) => c !== undefined && c > 0 && c < line.length && /\S/.test(line[c - 1]) && /\S/.test(line[c]); // « grand-|mère » garde son trait d'union : il est doublé
         // « ^ » garde la place de chaque accord dans les paroles de sa mesure : la syllabe sur laquelle il tombe.
         const lyr = pending.map((b, i) => {
           const start = i === 0 ? 0 : cols[i]; const end = i + 1 < cols.length ? cols[i + 1] : Math.max(line.length, start);
