@@ -25,12 +25,17 @@
     $('about').hidden = false;
     $('update-check').addEventListener('click', async () => {
       say('Recherche…');
-      try { await reg.update(); say(reg.installing || reg.waiting ? '' : 'Tu as déjà la dernière version.'); }
+      try {
+        await reg.update();
+        // Une version déjà téléchargée attend : on la propose de nouveau, même si le bandeau a été fermé.
+        if (reg.waiting && navigator.serviceWorker.controller) { offer(reg.waiting); say('Nouvelle version prête : touche « Mettre à jour » en haut de la page.'); window.scrollTo(0, 0); }
+        else say(reg.installing ? 'Nouvelle version en cours de téléchargement…' : 'Tu as déjà la dernière version.');
+      }
       catch (e) { say('Recherche impossible : vérifie ta connexion.'); }
     });
     setInterval(() => reg.update().catch(() => {}), 3600 * 1000);
   }).catch(() => { /* service worker refusé (navigation privée…) : l'application marche quand même en ligne */ });
-  fetch('version.txt').then((r) => r.text()).then((v) => { $('app-version').textContent = v.trim(); }).catch(() => {});
+  fetch('version.txt', { cache: 'no-store' }).then((r) => r.text()).then((v) => { $('app-version').textContent = v.trim(); }).catch(() => {});
   // Demande au navigateur de ne pas effacer les morceaux pour faire de la place.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 })(window);

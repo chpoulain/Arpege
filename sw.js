@@ -1,8 +1,9 @@
 /* Généré par tools/build-web.js */
 'use strict';
-const CACHE = "arpege-2.0.0-8817b12bb3";
+const CACHE = "arpege-2.0.1-maj";
 const FILES = ["./","app.js","chords.js","core.js","gp.js","icon-512.png","img/guitare.jpg","img/ukulele.jpg","import.js","index.html","manifest.webmanifest","score.js","style.css","update.js","vendor/LICENSE.vexflow.txt","vendor/vexflow.js","version.txt","video.js","web.js"];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
+// « reload » : chaque fichier est relu sur le serveur, jamais dans le cache du navigateur, sinon une mise à jour peut garder d'anciens fichiers.
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith('arpege-') && k !== CACHE && k !== 'arpege-ocr').map((k) => caches.delete(k))))
   .then(() => self.clients.claim())));
